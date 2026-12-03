@@ -144,6 +144,28 @@ c.  Crop the elevation data to the same geographic extent as precipitation data.
 
 d.  Plot the Himalayan elevation data.
 
+```{r}
+# 4. Modifying raster values 
+
+# 4A. load in global elevation 
+elevation <- rast("../image_files/global_elevation.tif") 
+elevation
+# units of these data: not sure
+plot(elevation)
+
+# 4B. convert units to feet 
+elevation_ft <- elevation * 3.28084
+elevation_ft # print new plot w feet
+
+# 4C. crop elevation data to same extent as prec data
+himalayan_elevation_ext <- ext(c(69.33, 97.15, 26.93, 40.37)) 
+
+him_elevation <- crop(elevation, himalayan_elevation_ext)
+him_elevation # i did something wroong here
+# 4D. plot him elevation data
+plot(him_elevation)
+```
+
 ### 5. Converting Raster Objects to Spatial Vector Objects (20 points)
 
 Create a plot that shows precipitation for the Himalayan region above 13,000 feet elevation. Use a color palette from `ColorBrewer` *and* add a layer that is partially (50%) transparent to shade out regions below 13,000 feet. Take a look at the arguments for the `polys` function for how to set the color and transparency.
@@ -159,6 +181,26 @@ d.  Convert the logical raster from (c) to a polygon.
 e.  Plot the precipitation map with a partially transparent polygon on top shading out the low-elevation sites.
 
 f.  Save your final plot to the correct sub-directory in your RStudio Project.
+
+```{r}
+# 5 converting raster objects to spatial vector objects 
+
+# 5A. create an object called alpine_min with 13k + elevation
+alpine_min <- 13000 
+
+# 5B. raster object w high elevation values as T
+elevation_alpine <- prec_himalayan > alpine_min
+elevation_alpine
+
+# 5C. convert all T values to NA 
+elevation_alpine[!elevation_alpine] <- NA
+
+# 5D. Convert to polygon 
+alpine_poly <- as.polygons(elevation_alpine)
+
+# 5E. plot with partially transparent polygon 
+plot(alpine_poly) ## error here 
+```
 
 ### 6. OPTIONAL: Making maps with `ggplot` and `tidyterra`
 
