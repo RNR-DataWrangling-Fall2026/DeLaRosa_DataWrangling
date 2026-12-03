@@ -41,6 +41,8 @@ a.  Load in the `terra` package. What version does it say you are using?
 
 b.  Load in the precipitation data (`global_precipitation.tif`). What is the EPSG used in these data?
 
+    - EPSG = 4326
+
 c.  Define a geographic extent object for the Himalayan region.
 
     The latitude and longitude of the Himalayas are, roughly:
@@ -49,6 +51,23 @@ c.  Define a geographic extent object for the Himalayan region.
     - Bottom right: (26.93, 97.15)
 
 d.  Crop the precipitation data to the Himalayan extent; what are the resulting dimensions?
+
+```{r # Problem 1}
+# 1A. load terra 
+library(terra) 
+
+# 1B. load in global_precipitation.tif
+prec <- rast("../image_files/global_precipitation.tif") 
+prec
+
+# 1C. define geographic extent object for himalayan region 
+himalayan_ext <- ext(c(69.33, 97.15, 26.93, 40.37)) 
+himalayan_ext # print 
+
+# 1D. Crop prec data to the himalayan ext 
+prec_himalayan <- crop(prec, himalayan_ext)
+prec_himalayan
+```
 
 ### 2. Printing Maps (20 points)
 
@@ -61,6 +80,23 @@ b.  Add a descriptive title to the plot.
 c.  Change the palette to that of `topo.colors` (use `?topo.colors` for details) and print the resultant plot.
 
 d.  Change the palette to one from [ColorBrewer](https://colorbrewer2.org) for sequential (continuous) data.
+
+```{r}
+# 2. Printing Maps 
+
+# 2A. plot the prec data for himalyan ext
+plot(prec_himalayan)
+
+# 2B. add descriptive title 
+plot(prec_himalayan, main = "Mean Annual Precipitation (mm)") 
+
+# 2C. change palette to topo.colors 
+?topo.colors
+plot(prec_himalayan, col = topo.colors(n = 50), main = "Mean Annual Precipitation (mm)")
+
+# 2D. change palette to one for sequential data 
+plot(prec_himalayan, col = hcl.colors(n = 50, palette = "PuRd"), main = "Mean Annual Precipitation (mm)")
+```
 
 ### 3. Working with Vector Data in `terra` (20 points)
 
@@ -75,6 +111,23 @@ b.  Create a `SpatVector` object from the data frame with peak data.
 c.  Plot the precipitation data, and add the points of the peaks onto the plot. Remember that we need to run the lines of code together to avoid an error.
 
 d.  Add labels to the points representing the peaks to the plot.
+
+```{r}
+# 3. Working with vector data in terra
+
+# 3A. create a data frame of three peaks 
+himalayan_peaks <- data.frame(Peaks = c("K2", "Annapurna", "Mount Everest"), 
+                              lat = c(35.93, 28.53, 28.05), 
+                              lon = c(76.50, 83.81, 86.91))
+himalayan_peaks #print 
+# 3B. create a spatvector object from df 
+peaks_vect <- vect(himalayan_peaks, crs = crs(prec)) 
+peaks_vect 
+
+# 3C. Plot the prec data and add points of the peaks 
+plot(prec)
+plot(peaks_vect, add = T)
+```
 
 ### 4. Modifying Raster Values (20 points)
 
