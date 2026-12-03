@@ -125,8 +125,13 @@ peaks_vect <- vect(himalayan_peaks, crs = crs(prec))
 peaks_vect 
 
 # 3C. Plot the prec data and add points of the peaks 
-plot(prec)
-plot(peaks_vect, add = T)
+plot(prec_himalayan)
+plot(peaks_vect, add = T) 
+
+# 3D. add labels to the peak points
+plot(prec_himalayan)  
+text(peaks_vect, labels = "Peaks", pos = 4)
+
 ```
 
 ### 4. Modifying Raster Values (20 points)
