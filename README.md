@@ -37,3 +37,7 @@ Week 13: Iterations
   - individual collar data
 
 - data: contains assignment
+
+Week 14: Geospatial data
+
+- code: contains assignment
