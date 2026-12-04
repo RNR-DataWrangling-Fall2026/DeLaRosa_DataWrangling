@@ -53,8 +53,9 @@ c.  Define a geographic extent object for the Himalayan region.
 d.  Crop the precipitation data to the Himalayan extent; what are the resulting dimensions?
 
 ```{r # Problem 1}
-# 1A. load terra 
+# 1A. load terra, check version 
 library(terra) 
+packageVersion("terra") 
 
 # 1B. load in global_precipitation.tif
 prec <- rast("../image_files/global_precipitation.tif") 
@@ -91,11 +92,10 @@ plot(prec_himalayan)
 plot(prec_himalayan, main = "Mean Annual Precipitation (mm)") 
 
 # 2C. change palette to topo.colors 
-?topo.colors
 plot(prec_himalayan, col = topo.colors(n = 50), main = "Mean Annual Precipitation (mm)")
 
 # 2D. change palette to one for sequential data 
-plot(prec_himalayan, col = hcl.colors(n = 50, palette = "PuRd"), main = "Mean Annual Precipitation (mm)")
+plot(prec_himalayan, col = hcl.colors(n = 50, palette = "YlGnBu", rev = T), main = "Mean Annual Precipitation (mm)") 
 ```
 
 ### 3. Working with Vector Data in `terra` (20 points)
@@ -120,21 +120,22 @@ himalayan_peaks <- data.frame(Peaks = c("K2", "Annapurna", "Mount Everest"),
                               lat = c(35.93, 28.53, 28.05), 
                               lon = c(76.50, 83.81, 86.91))
 himalayan_peaks #print 
+
 # 3B. create a spatvector object from df 
 peaks_vect <- vect(himalayan_peaks, crs = crs(prec)) 
 peaks_vect 
 
 # 3C. Plot the prec data and add points of the peaks 
-plot(prec_himalayan)
+plot(prec_himalayan, col = hcl.colors(n = 50, palette = "YlGnBu", rev = T))
 plot(peaks_vect, add = T) 
 
 # 3D. add labels to the peak points
-plot(prec_himalayan)  
+plot(prec_himalayan,  col = hcl.colors(n = 50, palette = "YlGnBu", rev = T)) 
+plot(peaks_vect, add = T)
 text(peaks_vect, labels = "Peaks", pos = 4)
-
 ```
 
-### 4. Modifying Raster Values (20 points)
+## 4. Modifying Raster Values (20 points)
 
 a.  Load in the elevation data (`global_elevation.tif`). What are the units for these data?
 
@@ -150,7 +151,7 @@ d.  Plot the Himalayan elevation data.
 # 4A. load in global elevation 
 elevation <- rast("../image_files/global_elevation.tif") 
 elevation
-# units of these data: not sure
+# units of these data: meters 
 plot(elevation)
 
 # 4B. convert units to feet 
@@ -160,9 +161,11 @@ elevation_ft # print new plot w feet
 # 4C. crop elevation data to same extent as prec data
 himalayan_elevation_ext <- ext(c(69.33, 97.15, 26.93, 40.37)) 
 
-him_elevation <- crop(elevation, himalayan_elevation_ext)
-him_elevation # i did something wroong here
-# 4D. plot him elevation data
+him_elevation <- crop(elevation_ft, himalayan_elevation_ext)
+him_elevation # i did something wroong here 
+
+
+# 4D. plot himalayan elevation data
 plot(him_elevation)
 ```
 
@@ -183,23 +186,31 @@ e.  Plot the precipitation map with a partially transparent polygon on top shadi
 f.  Save your final plot to the correct sub-directory in your RStudio Project.
 
 ```{r}
-# 5 converting raster objects to spatial vector objects 
+# 5. converting raster objects to spatial vector objects 
 
 # 5A. create an object called alpine_min with 13k + elevation
 alpine_min <- 13000 
 
 # 5B. raster object w high elevation values as T
-elevation_alpine <- prec_himalayan > alpine_min
+elevation_alpine <- him_elevation > alpine_min
 elevation_alpine
 
 # 5C. convert all T values to NA 
-elevation_alpine[!elevation_alpine] <- NA
+elevation_alpine[elevation_alpine] <- NA
+elevation_alpine
 
 # 5D. Convert to polygon 
 alpine_poly <- as.polygons(elevation_alpine)
 
 # 5E. plot with partially transparent polygon 
-plot(alpine_poly) ## error here 
+plot(prec_himalayan, col = hcl.colors(n = 50, palette = "YlGnBu", rev = T))
+polys(x = alpine_poly, col = "black", alpha = .50, border = NA)
+
+# 5F. save plot to sub directory 
+png(filename = "../plots/himalayan_alpine_prec_map.png")
+plot(prec_himalayan, col = hcl.colors(n = 50, palette = "YlGnBu", rev = T))
+polys(x = alpine_poly, col = "black", alpha = .50, border = NA)
+dev.off()
 ```
 
 ### 6. OPTIONAL: Making maps with `ggplot` and `tidyterra`
